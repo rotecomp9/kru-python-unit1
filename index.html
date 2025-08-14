@@ -1,0 +1,880 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการเรียนรู้เชิงโต้ตอบ: หน่วยที่ 1 พื้นฐานการเขียนโปรแกรม</title>
+    
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Disable tap highlight on mobile */
+        }
+
+        .bg-main-gradient {
+            background-image: linear-gradient(to right, #818cf8, #c084fc, #f472b6);
+        }
+        
+        .nav-button {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-button.active {
+            color: #f472b6; /* Pink-400 */
+            transform: translateY(-2px);
+        }
+
+        .nav-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 3px;
+            background-color: #f472b6;
+            border-radius: 2px;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-4px);
+        }
+        
+        .console {
+            background-color: #1e293b; /* slate-800 */
+            color: #e2e8f0; /* slate-200 */
+            font-family: monospace;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .console-prompt {
+            color: #94a3b8; /* slate-400 */
+        }
+        .console-output {
+            color: #cbd5e1; /* slate-300 */
+        }
+        .console-comment {
+            color: #64748b; /* slate-500 */
+        }
+
+        /* Drag and Drop Styles */
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            touch-action: none; /* Important for touch devices */
+        }
+        .draggable.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        /* Style for the ghost element during touch drag */
+        .touch-ghost {
+            position: absolute;
+            opacity: 0.8;
+            transform: scale(1.05);
+            pointer-events: none; /* Ghost should not intercept touch events */
+            z-index: 1000;
+        }
+
+        .drop-target {
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .drop-target.drag-over {
+            background-color: rgba(192, 132, 252, 0.2);
+            border-color: #c084fc;
+        }
+        .drop-target.dropped {
+            background-color: rgba(52, 211, 153, 0.2);
+            border-color: #34d399;
+        }
+        
+        /* Animation for fade-in effect */
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 font-['Prompt'] antialiased">
+
+    <!-- Header -->
+    <header class="bg-main-gradient p-6 shadow-lg text-center text-white">
+        <h1 class="text-3xl md:text-4xl font-bold">หน่วยที่ 1: พื้นฐานการเขียนโปรแกรม</h1>
+        <p class="text-md md:text-lg mt-2 opacity-90">สื่อการเรียนรู้เชิงโต้ตอบ (Interactive Learning Module)</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 md:p-8">
+        <!-- Navigation Menu -->
+        <nav class="bg-gray-800 rounded-lg shadow-md p-4 mb-8 sticky top-4 z-10">
+            <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-8 text-lg">
+                <button data-target="topic1" class="nav-button font-semibold text-gray-300 flex items-center justify-center gap-2">
+                    <span class="material-icons">data_object</span>
+                    1. ตัวแปรและชนิดข้อมูล
+                </button>
+                <button data-target="topic2" class="nav-button font-semibold text-gray-300 flex items-center justify-center gap-2">
+                    <span class="material-icons">input</span>
+                    2. การรับค่าและแสดงผล
+                </button>
+                <button data-target="topic3" class="nav-button font-semibold text-gray-300 flex items-center justify-center gap-2">
+                    <span class="material-icons">calculate</span>
+                    3. ตัวดำเนินการ
+                </button>
+            </div>
+        </nav>
+
+        <!-- Content Sections -->
+        <div id="content-container">
+            <!-- Topic 1: Variables & Data Types -->
+            <section id="topic1" class="topic-content space-y-12">
+                <h2 class="text-3xl font-bold text-center text-indigo-400">1. ตัวแปรและชนิดข้อมูล (Variables & Data Types)</h2>
+
+                <!-- Activity 1.1: Data Box Simulation -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-400 flex items-center gap-2"><span class="material-icons">inventory_2</span>กิจกรรม 1.1: สถานการณ์จำลอง "กล่องเก็บข้อมูล"</h3>
+                    <p class="mb-6 text-gray-400">ลองจินตนาการว่าตัวแปรคือกล่องสำหรับเก็บของ ลองสร้างกล่อง (ตัวแปร) แล้วใส่ข้อมูลลงไปดูสิ!</p>
+                    <div class="grid md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="varNameInput" class="block mb-2 font-medium">ชื่อตัวแปร (ป้ายชื่อกล่อง):</label>
+                                <input type="text" id="varNameInput" placeholder="เช่น my_age" class="w-full bg-gray-700 text-white p-3 rounded-md border border-gray-600 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="varValueInput" class="block mb-2 font-medium">ข้อมูลที่ต้องการเก็บ (สิ่งของ):</label>
+                                <input type="text" id="varValueInput" placeholder="เช่น 17 หรือ สวัสดี" class="w-full bg-gray-700 text-white p-3 rounded-md border border-gray-600 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                            </div>
+                            <button id="storeDataBtn" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-md transition duration-300 flex items-center justify-center gap-2">
+                                <span class="material-icons">archive</span>
+                                เก็บข้อมูลลงกล่อง
+                            </button>
+                        </div>
+                        <div id="dataBoxContainer" class="min-h-[200px] bg-gray-800 rounded-lg p-4 flex items-center justify-center text-gray-500 border-2 border-dashed border-gray-600">
+                            พื้นที่แสดงผลกล่องข้อมูล
+                        </div>
+                    </div>
+                    <div id="dataBoxExplanation" class="mt-4 text-center text-lg h-8"></div>
+                </div>
+
+                <!-- Activity 1.2: Naming Rules Quiz -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-400 flex items-center gap-2"><span class="material-icons">rule</span>กิจกรรม 1.2: แบบทดสอบ "กฎการตั้งชื่อตัวแปร"</h3>
+                    <p class="mb-6 text-gray-400">ชื่อตัวแปรต่อไปนี้ ตั้งได้ "ถูกต้อง" หรือ "ไม่ถูกต้อง" ตามหลักการตั้งชื่อตัวแปรในภาษา Python?</p>
+                    <div id="namingQuizContainer" class="text-center">
+                        <p class="text-3xl font-mono bg-gray-800 p-4 rounded-md inline-block mb-6" id="variableNameExample"></p>
+                        <div class="flex justify-center gap-4">
+                            <button id="nameCorrectBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-md transition duration-300">ถูกต้อง</button>
+                            <button id="nameIncorrectBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-md transition duration-300">ไม่ถูกต้อง</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity 1.3: Data Type Matching Game -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-400 flex items-center gap-2"><span class="material-icons">extension</span>กิจกรรม 1.3: เกมจับคู่ "ชนิดข้อมูลพื้นฐาน"</h3>
+                    <p class="mb-6 text-gray-400">ลากการ์ดข้อมูล (สีเทา) ไปวางบนการ์ดชนิดข้อมูล (สีฟ้า) ที่ถูกต้อง (รองรับการลากบนมือถือ)</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Data Cards -->
+                        <div id="dataCardContainer" class="space-y-4">
+                            <h4 class="font-semibold text-lg text-center">การ์ดข้อมูล</h4>
+                            <div id="d1" draggable="true" data-type="str" class="draggable p-4 bg-gray-700 rounded-md text-center text-xl font-mono shadow-md">"สวัสดี"</div>
+                            <div id="d2" draggable="true" data-type="int" class="draggable p-4 bg-gray-700 rounded-md text-center text-xl font-mono shadow-md">16</div>
+                            <div id="d3" draggable="true" data-type="float" class="draggable p-4 bg-gray-700 rounded-md text-center text-xl font-mono shadow-md">1.75</div>
+                            <div id="d4" draggable="true" data-type="bool" class="draggable p-4 bg-gray-700 rounded-md text-center text-xl font-mono shadow-md">True</div>
+                        </div>
+                        <!-- Type Cards (Drop Targets) -->
+                        <div id="typeCardContainer" class="space-y-4">
+                            <h4 class="font-semibold text-lg text-center">การ์ดชนิดข้อมูล</h4>
+                            <div data-type="int" class="drop-target min-h-[70px] flex items-center justify-center p-4 bg-blue-900/50 border-2 border-dashed border-blue-400 rounded-md text-center text-xl font-bold text-blue-300">int (Integer)</div>
+                            <div data-type="str" class="drop-target min-h-[70px] flex items-center justify-center p-4 bg-blue-900/50 border-2 border-dashed border-blue-400 rounded-md text-center text-xl font-bold text-blue-300">str (String)</div>
+                            <div data-type="bool" class="drop-target min-h-[70px] flex items-center justify-center p-4 bg-blue-900/50 border-2 border-dashed border-blue-400 rounded-md text-center text-xl font-bold text-blue-300">bool (Boolean)</div>
+                            <div data-type="float" class="drop-target min-h-[70px] flex items-center justify-center p-4 bg-blue-900/50 border-2 border-dashed border-blue-400 rounded-md text-center text-xl font-bold text-blue-300">float</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Activity 1.4: type() Simulator -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-400 flex items-center gap-2"><span class="material-icons">code</span>กิจกรรม 1.4: จำลองคำสั่ง `type()`</h3>
+                    <p class="mb-6 text-gray-400">ใน Python เราใช้คำสั่ง `type()` เพื่อตรวจสอบชนิดของข้อมูล ลองกรอกค่าต่างๆ ลงในช่องด้านล่าง แล้วดูผลลัพธ์ที่เหมือนกับการรันใน Python จริงๆ</p>
+                    <div>
+                        <label for="typeSimInput" class="block mb-2 font-medium">กรอกค่าที่ต้องการตรวจสอบ:</label>
+                        <input type="text" id="typeSimInput" placeholder="เช่น Hello, 100, -50.5, False" class="w-full bg-gray-700 text-white p-3 rounded-md border border-gray-600 focus:ring-2 focus:ring-purple-400 focus:outline-none">
+                    </div>
+                    <div id="typeSimOutput" class="mt-4 console min-h-[80px]">
+                        <span class="text-gray-500">รอรับข้อมูล...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 2: Input & Output -->
+            <section id="topic2" class="topic-content space-y-12 hidden">
+                <h2 class="text-3xl font-bold text-center text-pink-400">2. การรับค่าและแสดงผล (Input & Output)</h2>
+
+                <!-- Activity 2.1: print() and f-string Simulator -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-pink-400 flex items-center gap-2"><span class="material-icons">print</span>กิจกรรม 2.1: จำลองคำสั่ง `print()` และ `f-string`</h3>
+                    <p class="mb-6 text-gray-400">คำสั่ง `print()` ใช้สำหรับแสดงผลข้อมูลออกทางหน้าจอ ลองเขียนคำสั่ง `print()` รูปแบบต่างๆ ในช่อง "โค้ด" แล้วกด "Run" เพื่อดูผลลัพธ์</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block mb-2 font-medium">โค้ด (รองรับ `print()` และการกำหนดตัวแปรพื้นฐาน)</label>
+                            <textarea id="printSimTextarea" rows="8" class="w-full bg-gray-800 text-white p-3 rounded-md border border-gray-600 focus:ring-2 focus:ring-pink-400 focus:outline-none font-mono" placeholder='name = "สมชาย"\nage = 17\nprint(f"สวัสดี, ฉันชื่อ {name} อายุ {age} ปี")'></textarea>
+                            <button id="printSimRunBtn" class="mt-4 w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-4 rounded-md transition duration-300 flex items-center justify-center gap-2">
+                                <span class="material-icons">play_arrow</span>
+                                Run
+                            </button>
+                        </div>
+                        <div>
+                            <label class="block mb-2 font-medium">ผลลัพธ์ (Output)</label>
+                            <div id="printSimOutput" class="console h-full min-h-[200px]"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Activity 2.2: Input and Type Conversion -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-pink-400 flex items-center gap-2"><span class="material-icons">transform</span>กิจกรรม 2.2: สถานการณ์จำลอง "การรับค่าและแปลงชนิดข้อมูล"</h3>
+                    <p class="mb-6 text-gray-400">ปกติแล้วคำสั่ง `input()` จะรับค่าเข้ามาเป็นข้อความ (`str`) เสมอ ซึ่งนำไปคำนวณทางคณิตศาสตร์ไม่ได้ เราจึงต้องแปลงชนิดข้อมูลก่อน มาดูกันว่าเป็นอย่างไร</p>
+                    <div id="conversionContainer" class="space-y-4">
+                        <div class="flex flex-col md:flex-row gap-4 items-center">
+                             <label for="ageInput" class="font-medium whitespace-nowrap">กรุณากรอกอายุของคุณ:</label>
+                             <input type="number" id="ageInput" placeholder="17" class="w-full md:w-auto bg-gray-700 text-white p-2 rounded-md border border-gray-600 focus:ring-2 focus:ring-pink-400 focus:outline-none">
+                             <button id="ageSubmitBtn" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-4 rounded-md transition duration-300">ส่ง</button>
+                        </div>
+                        <div id="conversionSteps" class="mt-4 space-y-3">
+                            <!-- Steps will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Topic 3: Operators -->
+            <section id="topic3" class="topic-content space-y-12 hidden">
+                <h2 class="text-3xl font-bold text-center text-fuchsia-400">3. ตัวดำเนินการ (Operators)</h2>
+                
+                <!-- Activity 3.1: Arithmetic Operators -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-fuchsia-400 flex items-center gap-2"><span class="material-icons">calculate</span>กิจกรรม 3.1: เครื่องคิดเลขจำลอง (Arithmetic Operators)</h3>
+                    <p class="mb-6 text-gray-400">ลองใช้ตัวดำเนินการทางคณิตศาสตร์ต่างๆ กับตัวเลข 2 ตัว แล้วดูผลลัพธ์ที่ได้</p>
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-4 mb-4">
+                        <input type="number" id="num1" value="10" class="w-full md:w-32 bg-gray-700 text-white p-3 rounded-md border border-gray-600 text-center text-lg focus:ring-2 focus:ring-fuchsia-400 focus:outline-none">
+                        <span id="opDisplay" class="text-2xl font-bold text-fuchsia-400 w-8 text-center">?</span>
+                        <input type="number" id="num2" value="3" class="w-full md:w-32 bg-gray-700 text-white p-3 rounded-md border border-gray-600 text-center text-lg focus:ring-2 focus:ring-fuchsia-400 focus:outline-none">
+                    </div>
+                    <div id="opButtons" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 mb-6">
+                        <button class="op-btn bg-gray-700 hover:bg-fuchsia-500 rounded-md p-3 font-mono text-2xl transition-all duration-200">+</button>
+                        <button class="op-btn bg-gray-700 hover:bg-fuchsia-500 rounded-md p-3 font-mono text-2xl transition-all duration-200">-</button>
+                        <button class="op-btn bg-gray-700 hover:bg-fuchsia-500 rounded-md p-3 font-mono text-2xl transition-all duration-200">*</button>
+                        <button class="op-btn bg-gray-700 hover:bg-fuchsia-500 rounded-md p-3 font-mono text-2xl transition-all duration-200">/</button>
+                        <button class="op-btn bg-gray-700 hover:bg-fuchsia-500 rounded-md p-3 font-mono text-2xl transition-all duration-200">**</button>
+                        <button class="op-btn bg-gray-700 hover:bg-fuchsia-500 rounded-md p-3 font-mono text-2xl transition-all duration-200">//</button>
+                        <button class="op-btn bg-gray-700 hover:bg-fuchsia-500 rounded-md p-3 font-mono text-2xl transition-all duration-200">%</button>
+                    </div>
+                    <div id="opResult" class="console text-center text-xl min-h-[50px] flex items-center justify-center">
+                        <span class="text-gray-500">เลือกตัวดำเนินการเพื่อดูผลลัพธ์</span>
+                    </div>
+                </div>
+
+                <!-- Activity 3.2: Comparison Operators Quiz -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-fuchsia-400 flex items-center gap-2"><span class="material-icons">checklist</span>กิจกรรม 3.2: แบบทดสอบ "จริงหรือเท็จ" (Comparison Operators)</h3>
+                    <p class="mb-6 text-gray-400">ประโยคเปรียบเทียบต่อไปนี้ให้ผลลัพธ์เป็น "True" (จริง) หรือ "False" (เท็จ)?</p>
+                    <div id="comparisonQuizContainer" class="text-center">
+                        <p class="text-3xl font-mono bg-gray-800 p-4 rounded-md inline-block mb-6" id="comparisonExpression"></p>
+                        <div class="flex justify-center gap-4">
+                            <button id="compTrueBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-md transition duration-300">True</button>
+                            <button id="compFalseBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-md transition duration-300">False</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity 3.3: Logical Operators Simulation -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-fuchsia-400 flex items-center gap-2"><span class="material-icons">device_hub</span>กิจกรรม 3.3: สถานการณ์จำลอง (Logical Operators)</h3>
+                    <div class="bg-gray-800 p-4 rounded-md mb-6">
+                        <p class="text-center font-semibold text-lg">"เงื่อนไขการผ่านด่าน: ต้องมีพลังชีวิต (HP) มากกว่า 50 <span class="text-fuchsia-400 font-bold">และ</span> มีไอเทม 'กุญแจ'"</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="hpInput" class="block mb-2 font-medium">พลังชีวิต (HP): <span id="hpValue" class="font-bold text-fuchsia-400">75</span></label>
+                                <input type="range" id="hpInput" min="0" max="100" value="75" class="w-full">
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" id="keyCheckbox" checked class="w-6 h-6 rounded text-fuchsia-500 bg-gray-700 border-gray-600 focus:ring-fuchsia-600">
+                                <label for="keyCheckbox" class="font-medium">มีไอเทม 'กุญแจ'</label>
+                            </div>
+                        </div>
+                        <div id="logicalResult" class="console p-4">
+                            <!-- Result will be shown here -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-main-gradient text-white text-center p-4 mt-12">
+        <p>© 2025 Power Ai โรงเรียนน้ำพองศึกษา</p>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- Core Navigation Logic ---
+    const navButtons = document.querySelectorAll('.nav-button');
+    const contentSections = document.querySelectorAll('.topic-content');
+    
+    function showTab(targetId) {
+        contentSections.forEach(section => {
+            if (section.id === targetId) {
+                section.classList.remove('hidden');
+            } else {
+                section.classList.add('hidden');
+            }
+        });
+
+        navButtons.forEach(button => {
+            if (button.dataset.target === targetId) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            showTab(button.dataset.target);
+        });
+    });
+
+    // Show the first tab by default
+    showTab('topic1');
+
+    // --- Helper function to detect data type ---
+    function detectDataType(value) {
+        if (value.trim() === '') return 'ไม่ระบุ';
+        if (value.toLowerCase() === 'true' || value.toLowerCase() === 'false') return 'bool';
+        if (!isNaN(value) && !isNaN(parseFloat(value)) && value.trim() !== '') {
+            if (value.includes('.')) return 'float';
+            return 'int';
+        }
+        return 'str';
+    }
+    
+    function getPythonClassName(type) {
+        return `&lt;class '${type}'&gt;`;
+    }
+
+    // --- Topic 1: Variables & Data Types ---
+
+    // Activity 1.1: Data Box Simulation
+    const varNameInput = document.getElementById('varNameInput');
+    const varValueInput = document.getElementById('varValueInput');
+    const storeDataBtn = document.getElementById('storeDataBtn');
+    const dataBoxContainer = document.getElementById('dataBoxContainer');
+    const dataBoxExplanation = document.getElementById('dataBoxExplanation');
+
+    storeDataBtn.addEventListener('click', () => {
+        const name = varNameInput.value.trim() || 'unnamed_var';
+        const value = varValueInput.value.trim();
+
+        if (value === '') {
+            Swal.fire({
+                icon: 'error',
+                title: 'ผิดพลาด!',
+                text: 'กรุณากรอกข้อมูลที่ต้องการเก็บลงในกล่องก่อนครับ',
+                confirmButtonColor: '#818cf8'
+            });
+            return;
+        }
+
+        const type = detectDataType(value);
+        
+        dataBoxContainer.innerHTML = `
+            <div class="relative w-48 h-40 bg-yellow-200 border-4 border-yellow-400 rounded-lg shadow-lg flex items-center justify-center p-4 transform rotate-[-2deg]">
+                <div class="absolute -top-5 bg-white text-gray-800 px-3 py-1 rounded-md shadow-md text-lg font-bold font-mono">${name}</div>
+                <p class="text-2xl font-bold text-gray-800 break-all">${value}</p>
+            </div>
+        `;
+        
+        dataBoxExplanation.innerHTML = `
+            ข้อมูล '<span class="font-bold text-pink-400">${value}</span>' ถูกเก็บในตัวแปรชื่อ <span class="font-bold font-mono text-indigo-400">${name}</span> ซึ่งมีชนิดข้อมูลเป็น <span class="font-bold text-purple-400">${type}</span>
+        `;
+    });
+
+    // Activity 1.2: Naming Rules Quiz
+    const namingQuizContainer = document.getElementById('namingQuizContainer');
+    const variableNameExample = document.getElementById('variableNameExample');
+    const nameCorrectBtn = document.getElementById('nameCorrectBtn');
+    const nameIncorrectBtn = document.getElementById('nameIncorrectBtn');
+    
+    const namingQuestions = [
+        { name: 'my-var', valid: false, reason: 'ชื่อตัวแปรห้ามมีเครื่องหมายขีดกลาง (-)' },
+        { name: '2nd_name', valid: false, reason: 'ชื่อตัวแปรห้ามขึ้นต้นด้วยตัวเลข' },
+        { name: '_my_age', valid: true, reason: 'ชื่อตัวแปรสามารถขึ้นต้นด้วยขีดล่าง (_) ได้' },
+        { name: 'FirstName', valid: true, reason: 'ถูกต้องตามกฎ สามารถใช้ตัวอักษรพิมพ์ใหญ่และเล็กได้' },
+        { name: 'let', valid: false, reason: '`let` เป็นคำสงวน (Reserved Word) ในภาษาโปรแกรมอื่น (เช่น JavaScript) แต่ใน Python ไม่ใช่ แต่ก็ควรเลี่ยงเพื่อไม่ให้สับสน' },
+        { name: 'student name', valid: false, reason: 'ชื่อตัวแปรห้ามมีช่องว่าง' },
+    ];
+    let currentNamingQuestionIndex = 0;
+
+    function showNextNamingQuestion() {
+        if (currentNamingQuestionIndex >= namingQuestions.length) {
+            Swal.fire({
+                icon: 'success',
+                title: 'เยี่ยมมาก!',
+                text: 'คุณได้เรียนรู้กฎการตั้งชื่อตัวแปรครบแล้ว!',
+                confirmButtonColor: '#818cf8'
+            }).then(() => {
+                currentNamingQuestionIndex = 0;
+                showNextNamingQuestion();
+            });
+        } else {
+            variableNameExample.textContent = namingQuestions[currentNamingQuestionIndex].name;
+        }
+    }
+    
+    function checkNamingAnswer(userAnswer) {
+        const question = namingQuestions[currentNamingQuestionIndex];
+        if (userAnswer === question.valid) {
+            Swal.fire({
+                icon: 'success',
+                title: 'ถูกต้อง!',
+                html: question.reason,
+                confirmButtonColor: '#818cf8'
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'ยังไม่ถูกต้องนะ',
+                html: question.reason,
+                confirmButtonColor: '#818cf8'
+            });
+        }
+        currentNamingQuestionIndex++;
+        showNextNamingQuestion();
+    }
+
+    nameCorrectBtn.addEventListener('click', () => checkNamingAnswer(true));
+    nameIncorrectBtn.addEventListener('click', () => checkNamingAnswer(false));
+    
+    // Activity 1.3: Drag and Drop Game (with Touch Support)
+    const draggables = document.querySelectorAll('.draggable');
+    const dropTargets = document.querySelectorAll('.drop-target');
+    let matchedPairs = 0;
+    
+    function handleDrop(draggedElement, targetElement) {
+        if (draggedElement.dataset.type === targetElement.dataset.type) {
+            targetElement.classList.add('dropped');
+            targetElement.innerHTML = '';
+            targetElement.appendChild(draggedElement);
+            draggedElement.setAttribute('draggable', 'false');
+            draggedElement.classList.remove('draggable', 'dragging');
+            draggedElement.classList.add('cursor-default');
+            matchedPairs++;
+            if (matchedPairs === draggables.length) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'ยอดเยี่ยม!',
+                    text: 'คุณจับคู่ชนิดข้อมูลได้ถูกต้องทั้งหมด!',
+                    confirmButtonColor: '#818cf8'
+                });
+            }
+        } else {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: 'ยังไม่ถูกต้อง ลองใหม่นะ',
+                showConfirmButton: false,
+                timer: 1500
+            });
+        }
+        targetElement.classList.remove('drag-over');
+    }
+
+    // --- Desktop Drag & Drop ---
+    draggables.forEach(draggable => {
+        draggable.addEventListener('dragstart', (e) => {
+            draggable.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', draggable.id);
+        });
+        
+        draggable.addEventListener('dragend', () => {
+            draggable.classList.remove('dragging');
+        });
+    });
+
+    dropTargets.forEach(target => {
+        target.addEventListener('dragover', e => {
+            e.preventDefault();
+            target.classList.add('drag-over');
+        });
+
+        target.addEventListener('dragleave', () => {
+            target.classList.remove('drag-over');
+        });
+
+        target.addEventListener('drop', e => {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('text');
+            const draggable = document.getElementById(id);
+            handleDrop(draggable, target);
+        });
+    });
+
+    // --- Mobile Touch Drag & Drop ---
+    let draggedItem = null;
+    let ghost = null;
+
+    draggables.forEach(draggable => {
+        draggable.addEventListener('touchstart', e => {
+            if (draggable.classList.contains('cursor-default')) return; // Already dropped
+            e.preventDefault(); // Prevent scrolling
+            draggedItem = draggable;
+            
+            // Create a ghost element to drag
+            ghost = draggedItem.cloneNode(true);
+            ghost.classList.add('touch-ghost');
+            document.body.appendChild(ghost);
+            
+            // Position the ghost
+            const touch = e.targetTouches[0];
+            ghost.style.left = `${touch.clientX - ghost.offsetWidth / 2}px`;
+            ghost.style.top = `${touch.clientY - ghost.offsetHeight / 2}px`;
+
+            draggedItem.classList.add('dragging');
+        });
+
+        document.addEventListener('touchmove', e => {
+            if (!draggedItem || !ghost) return;
+            e.preventDefault();
+            
+            const touch = e.targetTouches[0];
+            // Move ghost with finger
+            ghost.style.left = `${touch.clientX - ghost.offsetWidth / 2}px`;
+            ghost.style.top = `${touch.clientY - ghost.offsetHeight / 2}px`;
+
+            // Detect drop target
+            ghost.style.display = 'none'; // Temporarily hide ghost to see what's underneath
+            const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            ghost.style.display = '';
+
+            dropTargets.forEach(t => t.classList.remove('drag-over'));
+            if (elementBelow && elementBelow.classList.contains('drop-target')) {
+                elementBelow.classList.add('drag-over');
+            }
+        });
+
+        document.addEventListener('touchend', e => {
+            if (!draggedItem || !ghost) return;
+            
+            const touch = e.changedTouches[0];
+            ghost.style.display = 'none';
+            const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            if (elementBelow && elementBelow.classList.contains('drop-target')) {
+                handleDrop(draggedItem, elementBelow);
+            }
+
+            // Cleanup
+            document.body.removeChild(ghost);
+            draggedItem.classList.remove('dragging');
+            dropTargets.forEach(t => t.classList.remove('drag-over'));
+            draggedItem = null;
+            ghost = null;
+        });
+    });
+
+
+    // Activity 1.4: type() Simulator
+    const typeSimInput = document.getElementById('typeSimInput');
+    const typeSimOutput = document.getElementById('typeSimOutput');
+
+    typeSimInput.addEventListener('input', () => {
+        const value = typeSimInput.value;
+        if (value.trim() === '') {
+            typeSimOutput.innerHTML = `<span class="text-gray-500">รอรับข้อมูล...</span>`;
+            return;
+        }
+        const type = detectDataType(value);
+        const displayValue = type === 'str' ? `'${value}'` : value;
+
+        typeSimOutput.innerHTML = `
+            <div><span class="console-prompt">&gt;&gt;&gt; </span><span class="console-output">type(${displayValue})</span></div>
+            <div><span class="console-output">${getPythonClassName(type)}</span></div>
+        `;
+    });
+
+
+    // --- Topic 2: Input & Output ---
+    
+    // Activity 2.1: print() Simulator
+    const printSimTextarea = document.getElementById('printSimTextarea');
+    const printSimRunBtn = document.getElementById('printSimRunBtn');
+    const printSimOutput = document.getElementById('printSimOutput');
+
+    printSimRunBtn.addEventListener('click', () => {
+        const code = printSimTextarea.value;
+        const lines = code.split('\n');
+        let output = '';
+        const vars = {};
+
+        lines.forEach(line => {
+            line = line.trim();
+            // Simple variable assignment: var = "string" or var = number
+            const varAssignment = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.*)$/);
+            if (varAssignment) {
+                const varName = varAssignment[1];
+                let varValue = varAssignment[2].trim();
+                // Store value, removing quotes for strings
+                if ((varValue.startsWith('"') && varValue.endsWith('"')) || (varValue.startsWith("'") && varValue.endsWith("'"))) {
+                    vars[varName] = varValue.substring(1, varValue.length - 1);
+                } else {
+                     vars[varName] = varValue;
+                }
+            }
+
+            // Simple print statement: print(...)
+            const printStatement = line.match(/^print\((.*)\)$/);
+            if (printStatement) {
+                let content = printStatement[1].trim();
+                // Handle f-string
+                if (content.startsWith('f"') || content.startsWith("f'")) {
+                    content = content.substring(2, content.length - 1);
+                    // Replace {var} with value
+                    content = content.replace(/\{([a-zA-Z_]\w*)\}/g, (match, varName) => {
+                        return vars[varName] !== undefined ? vars[varName] : match;
+                    });
+                     output += content + '\n';
+                } else {
+                    // Handle regular print
+                    if ((content.startsWith('"') && content.endsWith('"')) || (content.startsWith("'") && content.endsWith("'"))) {
+                         output += content.substring(1, content.length - 1) + '\n';
+                    } else if (vars[content] !== undefined) {
+                         output += vars[content] + '\n';
+                    } else {
+                        output += content + '\n';
+                    }
+                }
+            }
+        });
+        printSimOutput.innerText = output;
+    });
+
+    // Activity 2.2: Input and Type Conversion
+    const ageInput = document.getElementById('ageInput');
+    const ageSubmitBtn = document.getElementById('ageSubmitBtn');
+    const conversionSteps = document.getElementById('conversionSteps');
+    
+    ageSubmitBtn.addEventListener('click', () => {
+        const ageStr = ageInput.value;
+        if (!ageStr) {
+             Swal.fire('กรุณากรอกอายุของคุณก่อน');
+             return;
+        }
+
+        const ageNum = parseInt(ageStr, 10);
+        
+        conversionSteps.innerHTML = `
+            <div class="p-4 bg-gray-800 rounded-md animate-fade-in">
+                <p><strong>ขั้นตอนที่ 1:</strong> รับข้อมูลด้วย \`input()\`</p>
+                <p class="console mt-2">ข้อมูลที่รับมาคือ '<span class="text-pink-400">${ageStr}</span>' และมีชนิดข้อมูลเป็น ${getPythonClassName('str')}</p>
+            </div>
+            <div class="p-4 bg-gray-800 rounded-md animate-fade-in" style="animation-delay: 0.5s;">
+                <p><strong>ขั้นตอนที่ 2:</strong> เราไม่สามารถนำข้อความไปคำนวณได้ ต้องแปลงเป็นตัวเลขก่อนด้วย \`int()\` โดยใช้โค้ดดังนี้:</p>
+                <div class="console mt-2">
+                    <div><span class="console-comment"># สมมติว่าตัวแปรที่เก็บอายุคือ age_from_input</span></div>
+                    <div><span class="console-output">age_as_number = int(age_from_input)</span></div>
+                </div>
+            </div>
+            <div class="p-4 bg-gray-800 rounded-md animate-fade-in" style="animation-delay: 1s;">
+                <p><strong>ขั้นตอนที่ 3:</strong> ผลลัพธ์หลังการแปลง</p>
+                <p class="console mt-2">ข้อมูลหลังแปลงด้วย \`int()\` คือ <span class="text-pink-400">${ageNum}</span> และมีชนิดข้อมูลเป็น ${getPythonClassName('int')}</p>
+            </div>
+            <div class="p-4 bg-gray-800 rounded-md animate-fade-in" style="animation-delay: 1.5s;">
+                <p><strong>ขั้นตอนที่ 4:</strong> ตอนนี้เราสามารถนำไปคำนวณได้แล้ว!</p>
+                <p class="console mt-2">อายุของคุณในอีก 5 ปีข้างหน้าคือ ${ageNum} + 5 = <span class="text-pink-400 font-bold">${ageNum + 5}</span> ปี</p>
+            </div>
+        `;
+        
+        setTimeout(() => {
+             Swal.fire({
+                title: 'คำถามทดสอบความเข้าใจ',
+                text: 'ถ้าเรารับค่า "3.14" ด้วย input() แล้วต้องการนำไปคำนวณ เราควรใช้คำสั่งใดในการแปลงข้อมูล?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '`float()`',
+                cancelButtonText: '`int()`',
+                confirmButtonColor: '#34d399',
+                cancelButtonColor: '#ef4444'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire('ถูกต้อง!', 'เพราะ 3.14 เป็นเลขทศนิยม จึงต้องใช้ float() ในการแปลงครับ', 'success');
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    Swal.fire('เกือบถูกแล้ว!', '\`int()\` ใช้สำหรับแปลงเป็นจำนวนเต็ม ถ้าใช้กับ "3.14" โปรแกรมจะเกิดข้อผิดพลาดครับ', 'error');
+                }
+            })
+        }, 2000);
+    });
+    
+    // --- Topic 3: Operators ---
+
+    // Activity 3.1: Arithmetic Calculator
+    const num1Input = document.getElementById('num1');
+    const num2Input = document.getElementById('num2');
+    const opDisplay = document.getElementById('opDisplay');
+    const opButtonsContainer = document.getElementById('opButtons');
+    const opResult = document.getElementById('opResult');
+
+    opButtonsContainer.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('op-btn')) return;
+
+        const op = e.target.textContent;
+        const n1 = parseFloat(num1Input.value);
+        const n2 = parseFloat(num2Input.value);
+        let result = 0;
+
+        opDisplay.textContent = op;
+
+        if (isNaN(n1) || isNaN(n2)) {
+            opResult.textContent = 'กรุณากรอกตัวเลขให้ครบทั้งสองช่อง';
+            return;
+        }
+        
+        if (op === '/' && n2 === 0 || op === '//' && n2 === 0 || op === '%' && n2 === 0) {
+            opResult.innerHTML = `<span class="text-red-400">Error: Division by zero</span>`;
+            return;
+        }
+
+        switch(op) {
+            case '+': result = n1 + n2; break;
+            case '-': result = n1 - n2; break;
+            case '*': result = n1 * n2; break;
+            case '/': result = n1 / n2; break;
+            case '**': result = n1 ** n2; break;
+            case '//': result = Math.floor(n1 / n2); break;
+            case '%': result = n1 % n2; break;
+        }
+        
+        opResult.innerHTML = `${n1} <span class="text-fuchsia-400">${op}</span> ${n2} = <span class="font-bold text-white">${result}</span>`;
+    });
+
+    // Activity 3.2: Comparison Quiz
+    const comparisonExpression = document.getElementById('comparisonExpression');
+    const compTrueBtn = document.getElementById('compTrueBtn');
+    const compFalseBtn = document.getElementById('compFalseBtn');
+    
+    const comparisonQuestions = [
+        { exp: '5 == 5.0', res: true, reason: '`==` เปรียบเทียบเฉพาะค่า ซึ่ง 5 และ 5.0 มีค่าเท่ากัน' },
+        { exp: '10 != "10"', res: true, reason: '`!=` คือไม่เท่ากับ และตัวเลข 10 ไม่เท่ากับข้อความ "10"' },
+        { exp: '9 >= 9', res: true, reason: '`>=` คือมากกว่าหรือเท่ากับ ซึ่ง 9 เท่ากับ 9 จึงเป็นจริง' },
+        { exp: '"A" < "B"', res: true, reason: 'การเปรียบเทียบข้อความจะเทียบตามลำดับตัวอักษร ซึ่ง A มาก่อน B' },
+        { exp: 'not True', res: false, reason: '`not` จะให้ผลลัพธ์ตรงกันข้าม ดังนั้น not True คือ False' },
+    ];
+    let currentCompQuestionIndex = 0;
+    
+    function showNextComparisonQuestion() {
+        if (currentCompQuestionIndex >= comparisonQuestions.length) {
+            Swal.fire('สุดยอด!', 'คุณเข้าใจเรื่องตัวดำเนินการเปรียบเทียบแล้ว!', 'success').then(() => {
+                currentCompQuestionIndex = 0;
+                showNextComparisonQuestion();
+            });
+        } else {
+            comparisonExpression.textContent = comparisonQuestions[currentCompQuestionIndex].exp;
+        }
+    }
+
+    function checkComparisonAnswer(userAnswer) {
+        const question = comparisonQuestions[currentCompQuestionIndex];
+        if (userAnswer === question.res) {
+            Swal.fire('ถูกต้อง!', question.reason, 'success');
+        } else {
+            Swal.fire('ยังไม่ถูกนะ', question.reason, 'error');
+        }
+        currentCompQuestionIndex++;
+        showNextComparisonQuestion();
+    }
+    
+    compTrueBtn.addEventListener('click', () => checkComparisonAnswer(true));
+    compFalseBtn.addEventListener('click', () => checkComparisonAnswer(false));
+    
+    // Activity 3.3: Logical Operators
+    const hpInput = document.getElementById('hpInput');
+    const hpValue = document.getElementById('hpValue');
+    const keyCheckbox = document.getElementById('keyCheckbox');
+    const logicalResult = document.getElementById('logicalResult');
+    
+    function updateLogicalResult() {
+        const hp = parseInt(hpInput.value);
+        const hasKey = keyCheckbox.checked;
+        
+        hpValue.textContent = hp;
+        
+        const hpCondition = hp > 50;
+        const keyCondition = hasKey;
+        
+        const finalResult = hpCondition && keyCondition;
+        
+        logicalResult.innerHTML = `
+            <div>
+                <span class="console-prompt">&gt;&gt;&gt; </span>
+                <span>(HP &gt; 50) <strong class="text-fuchsia-400">and</strong> (มีกุญแจ)</span>
+            </div>
+            <div>
+                <span class="console-prompt">&gt;&gt;&gt; </span>
+                <span>(<span class="${hpCondition ? 'text-green-400' : 'text-red-400'}">${hpCondition}</span>) <strong class="text-fuchsia-400">and</strong> (<span class="${keyCondition ? 'text-green-400' : 'text-red-400'}">${keyCondition}</span>)</span>
+            </div>
+             <div class="mt-2 pt-2 border-t border-gray-600">
+                <span class="console-prompt">&gt;&gt;&gt; </span>
+                <strong class="text-2xl ${finalResult ? 'text-green-400' : 'text-red-400'}">${finalResult}</strong>
+            </div>
+            <div class="text-center mt-3 text-lg ${finalResult ? 'text-green-400' : 'text-red-400'}">
+                ${finalResult ? '🎉 คุณผ่านด่านได้! 🎉' : '❌ ยังไม่ผ่านด่าน... ❌'}
+            </div>
+        `;
+    }
+    
+    hpInput.addEventListener('input', updateLogicalResult);
+    keyCheckbox.addEventListener('input', updateLogicalResult);
+
+    // Initial load for quizzes and simulations
+    showNextNamingQuestion();
+    showNextComparisonQuestion();
+    updateLogicalResult();
+});
+
+</script>
+</body>
+</html>
